@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign-In</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .signin-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            text-align: center;
+        }
+        .signin-container h2 {
+            margin-bottom: 20px;
+        }
+        .signin-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .signin-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #0e3970;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .signin-container button:hover {
+            background-color: #75e5e9;
+        }
+        .selection-container {
+            display: none; /* Initially hidden */
+            margin-top: 20px;
+        }
+        .selection-container .option {
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #0e3970;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .selection-container .option:hover {
+            background-color: #75e5e9;
+        }
+
+        /* Mobile Responsive Design */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 20px;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .signin-container {
+                width: 90%;
+                max-width: 350px;
+                padding: 30px 20px;
+            }
+
+            .signin-container h2 {
+                font-size: 24px;
+            }
+
+            .signin-container input {
+                font-size: 16px;
+                padding: 12px;
+            }
+
+            .signin-container button {
+                font-size: 16px;
+                padding: 12px;
+            }
+
+            .selection-container .option {
+                padding: 18px;
+                font-size: 16px;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .signin-container {
+                width: 95%;
+                padding: 25px 15px;
+            }
+
+            .signin-container h2 {
+                font-size: 20px;
+            }
+
+            .selection-container .option {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signin-container">
+        <h2>Admin Sign-In</h2>
+        <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Username" required>
+    
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Password" required>
+        <button onclick="signIn()">Sign In</button>
+
+        <!-- Selection Container (Hidden until login is successful) -->
+        <div class="selection-container" id="selectionContainer">
+            <div class="option" onclick="redirectTo('activities')">Activities</div>
+            <div class="option" onclick="redirectTo('gallery')">Gallery</div>
+            <div class="option" onclick="redirectTo('birthday')">Birthdays</div>
+            <div class="option" onclick="redirectTo('planner')">Planner</div>
+            
+        </div>
+    </div>
+
+    <script>
+        function signIn() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/signin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.setItem('adminToken', data.token); // Store token
+                    document.getElementById('selectionContainer').style.display = 'block'; // Show selection options
+                } else {
+                    alert('Invalid credentials');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+      function redirectTo(page) {
+    const token = localStorage.getItem('adminToken');
+    if (page === 'activities') {
+        window.location.href = `/admin-activities?token=${token}`;
+    } else if (page === 'gallery') {
+        window.location.href = `/admin-gallery?token=${token}`;
+    } else if (page === 'birthday') {
+        window.location.href = `/admin-birthday?token=${token}`;
+    } else if (page === 'planner') {
+        window.location.href = `/admin-planner?token=${token}`;
+   }}
+        
+    </script>
+</body>
+</html>

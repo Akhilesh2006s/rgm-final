@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Planner</title>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 140px;
+            margin: 0;
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.95);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .navbar .logo img {
+            height: 90px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            list-style: none;
+            margin-top: 15px;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0e3970;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .nav-links a:hover {
+            color: #1a73e8;
+            background-color: rgba(26, 115, 232, 0.1);
+        }
+
+        /* Planner Section */
+        .planner-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        h2 {
+            color: #0d47a1;
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        /* Planner Items Grid */
+        .planner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .planner-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .planner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .pdf-preview {
+            height: 200px;
+            background-color: #f1f3f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-icon {
+            font-size: 4rem;
+            color: #e53935;
+        }
+
+        .planner-info {
+            padding: 20px;
+        }
+
+        .planner-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #202124;
+        }
+
+        .planner-date {
+            font-size: 0.9rem;
+            color: #5f6368;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background-color: #1a73e8;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: #0d47a1;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #5f6368;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 120px;
+            }
+            
+            .navbar .logo img {
+                height: 70px;
+            }
+            
+            .nav-links {
+                gap: 12px;
+            }
+            
+            .planner-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 10px 15px;
+            }
+            
+            .nav-links a {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">
+            <img src="images/Rgm.png" alt="School Logo">
+        </div>
+        <ul class="nav-links">
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/admissions">Admissions</a></li>
+            <li><a href="/academics">Academics</a></li>
+            <li><a href="/hostel">Hostel</a></li>
+            <li><a href="/activities">Activities</a></li>
+            <li><a href="/birthday">Birthdays</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/planner">Planner</a></li>
+            <li><a href="/Signin">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Planner Section -->
+    <div class="planner-container">
+        <h2>School Planner</h2>
+        <div id="plannerList" class="planner-grid">
+            <div class="loading">Loading planner items...</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch planner items from the server
+            fetch('/get-planner')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const plannerList = document.getElementById('plannerList');
+                    
+                    if (data.length === 0) {
+                        plannerList.innerHTML = '<div class="no-items">No planner items available at this time.</div>';
+                        return;
+                    }
+                    
+                    plannerList.innerHTML = data.map(item => `
+                        <div class="planner-card">
+                            <div class="pdf-preview">
+                                <i class="fas fa-file-pdf pdf-icon"></i>
+                            </div>
+                            <div class="planner-info">
+                                <h3 class="planner-title">${item.title}</h3>
+                                <div class="planner-date">${new Date(item.created_at).toLocaleDateString('en-US', { 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })}</div>
+                                <a href="${item.pdf_url}" class="download-btn" download>
+                                    <i class="fas fa-download"></i> Download PDF
+                                </a>
+                            </div>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error fetching planner items:', error);
+                    document.getElementById('plannerList').innerHTML = `
+                        <div class="error-message">
+                            Failed to load planner items. Please try again later.
+                        </div>
+                    `;
+                });
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', function() {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+                    navbar.style.boxShadow = '0 2px 15px rgba(0, 0, 0, 0.1)';
+                } else {
+                    navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+                    navbar.style.boxShadow = '0 2px 15px rgba(0, 0, 0, 0.1)';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

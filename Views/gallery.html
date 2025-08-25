@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery</title>
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding-top: 140px; /* Prevents content from hiding behind navbar */
+            margin: 0;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: background 0.4s ease-in-out;
+        }
+
+        .navbar.transparent {
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: none;
+        }
+
+        .navbar .logo img {
+            height: 100px; /* Logo size */
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin-top: 20px;
+            padding: 0;
+        }
+
+        .nav-links li {
+            display: inline;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0e3970;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #75e5e9;
+        }
+
+        /* Mobile Navigation */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .mobile-menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: #0e3970;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Gallery Section */
+        .gallery-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 75px;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #0d47a1;
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        /* Gallery Styling */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap; /* Allow wrapping */
+            gap: 20px; /* Space between images */
+            justify-content: flex-start;
+        }
+
+        .gallery-item {
+            width: 100%; /* Full width for each gallery item */
+            margin-bottom: 30px; /* Space between gallery items */
+        }
+
+        .gallery-item h3 {
+            color: #0d47a1; /* Blue color for the title */
+            font-size: 24px; /* Larger font size */
+            margin-bottom: 10px; /* Gap between title and images */
+        }
+
+        .gallery-item .images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px; /* Space between images */
+        }
+
+        .gallery-item img {
+            width: calc(20% - 20px); /* 5 images per row with spacing */
+            height: auto;
+            object-fit: cover; /* Ensures images maintain aspect ratio */
+            border-radius: 8px; /* Optional: Adds rounded corners */
+            transition: transform 0.3s ease; /* Smooth hover effect */
+        }
+
+        .gallery-item img:hover {
+            transform: scale(1.05); /* Slightly enlarge on hover */
+        }
+
+        /* Responsive Design for Smaller Screens */
+        @media screen and (max-width: 1200px) {
+            .gallery-item img {
+                width: calc(25% - 20px); /* 4 images per row on smaller desktops */
+            }
+        }
+
+        @media screen and (max-width: 1024px) {
+            .gallery-item img {
+                width: calc(33.33% - 20px); /* 3 images per row on tablets */
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .gallery-item img {
+                width: calc(50% - 20px); /* 2 images per row on mobile */
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .gallery-item img {
+                width: 100%; /* 1 image per row on very small screens */
+            }
+        }
+
+        /* Navbar + Layout responsiveness */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                padding: 10px 20px;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .logo img {
+                height: 60px;
+            }
+
+            .mobile-menu-toggle { display: flex; }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: rgba(255, 255, 255, 0.95);
+                flex-direction: column;
+                gap: 0;
+                margin-top: 0;
+                padding: 20px 0;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active { display: flex; }
+
+            .nav-links li { display: block; margin: 10px 0; }
+            .nav-links a { display: block; padding: 10px 20px; font-size: 16px; }
+
+            body { padding-top: 90px; }
+            .gallery-container { margin-top: 20px; }
+            h2 { font-size: 24px; }
+        }
+
+        @media screen and (max-width: 480px) {
+            h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">
+            <img src="images/Rgm.png" alt="School Logo">
+        </div>
+        <div class="mobile-menu-toggle" id="mobile-menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/admissions">Admissions</a></li>
+            <li><a href="/academics">Academics</a></li>
+            <li><a href="/hostel">Hostel</a></li>
+            <li><a href="/activities">Activities</a></li>
+            <li><a href="/birthday">Birthdays</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/planner">Planner</a></li>
+            <li><a href="/Signin">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Gallery Section -->
+    <div class="gallery-container">
+        <h2>Gallery</h2>
+        <div id="galleryList" class="gallery"></div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const response = await fetch('/get-gallery');
+                const data = await response.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    console.error("Invalid or empty gallery data:", data);
+                    return;
+                }
+
+                const galleryList = document.getElementById('galleryList');
+                galleryList.innerHTML = ""; // Clear existing content
+
+                data.forEach(item => {
+                    // Create a container for each gallery item
+                    const galleryItem = document.createElement("div");
+                    galleryItem.classList.add("gallery-item");
+
+                    // Add the title
+                    const title = document.createElement("h3");
+                    title.textContent = item.title;
+                    galleryItem.appendChild(title);
+
+                    // Create a container for the images
+                    const imagesContainer = document.createElement("div");
+                    imagesContainer.classList.add("images");
+
+                    // Add all images
+                    item.images.forEach(imgSrc => {
+                        const img = document.createElement("img");
+                        img.src = imgSrc;
+                        img.alt = item.title;
+                        img.loading = "lazy"; // Improve performance with lazy loading
+                        imagesContainer.appendChild(img);
+                    });
+
+                    galleryItem.appendChild(imagesContainer);
+                    galleryList.appendChild(galleryItem);
+                });
+
+            } catch (error) {
+                console.error('Error fetching gallery:', error);
+            }
+        });
+
+        // Mobile Menu JavaScript
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        if (mobileMenuToggle && navLinks) {
+            mobileMenuToggle.addEventListener('click', function() {
+                mobileMenuToggle.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+
+            // Close mobile menu when clicking on a link
+            const navLinksItems = navLinks.querySelectorAll('a');
+            navLinksItems.forEach(link => {
+                link.addEventListener('click', function() {
+                    mobileMenuToggle.classList.remove('active');
+                    navLinks.classList.remove('active');
+                });
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!mobileMenuToggle.contains(event.target) && !navLinks.contains(event.target)) {
+                    mobileMenuToggle.classList.remove('active');
+                    navLinks.classList.remove('active');
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Birthday</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-container h2 {
+            margin-bottom: 20px;
+            color: #0e3970;
+        }
+
+        .dashboard-container input,
+        .dashboard-container textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .dashboard-container button {
+            padding: 10px 20px;
+            background-color: #0e3970;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .dashboard-container button:hover {
+            background-color: #75e5e9;
+        }
+
+        .birthday-list {
+            margin-top: 20px;
+        }
+
+        .birthday-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .birthday-item img {
+            max-width: 100px;
+            border-radius: 4px;
+        }
+
+        .delete-btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h2>Admin Birthday</h2>
+
+        <!-- Add Birthday Form -->
+        <form id="birthdayForm">
+            <label for="birthdayName">Name</label>
+            <input type="text" id="birthdayName" placeholder="Name" required>
+            <label for="birthdayDate">Date</label>
+            <input type="date" id="birthdayDate" placeholder="Date" required>
+            <label for="birthdayImage">Upload Image</label>
+            <input type="file" id="birthdayImage" accept="image/*" required>
+            <button type="submit">Add Birthday</button>
+        </form>
+
+        <!-- Birthday List -->
+        <div class="birthday-list">
+            <h3>Birthdays</h3>
+            <div id="birthdayItemsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const token = new URLSearchParams(window.location.search).get('token'); // Get token from URL
+
+        // Function to handle image upload
+        const uploadImage = async (file) => {
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const response = await fetch('/upload-image', {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await response.json();
+            return data.imageUrl; // Use the returned image URL
+        };
+
+        // Add Birthday
+        document.getElementById('birthdayForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById('birthdayName').value;
+            const date = document.getElementById('birthdayDate').value;
+            const imageFile = document.getElementById('birthdayImage').files[0];
+
+            const imageUrl = await uploadImage(imageFile);
+
+            // Send birthday data to the server
+            fetch('/add-birthday', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({ name, date, image: imageUrl }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Birthday added successfully!');
+                    loadBirthdays();
+                } else {
+                    alert('Failed to add birthday');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // Load Birthdays
+        const loadBirthdays = () => {
+            fetch('/get-birthdays')
+                .then(response => response.json())
+                .then(data => {
+                    const birthdayItemsList = document.getElementById('birthdayItemsList');
+                    birthdayItemsList.innerHTML = data.map(birthday => `
+                        <div class="birthday-item">
+                            <img src="${birthday.image}" alt="${birthday.name}">
+                            <div>
+                                <h4>${birthday.name}</h4>
+                                <p>${birthday.date}</p>
+                            </div>
+                            <button class="delete-btn" onclick="deleteBirthday('${birthday.name}')">Delete</button>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => console.error('Error:', error));
+        };
+
+        // Delete Birthday
+        const deleteBirthday = (name) => {
+            fetch('/delete-birthday', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({ name }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Birthday deleted successfully!');
+                    loadBirthdays(); // Reload the birthdays list
+                } else {
+                    alert('Failed to delete birthday');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        };
+
+        // Load birthdays on page load
+        loadBirthdays();
+    </script>
+</body>
+</html>

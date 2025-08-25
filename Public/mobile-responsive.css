@@ -1,0 +1,361 @@
+/* Mobile Responsive CSS for RGMIS Website */
+
+/* Mobile Navigation Styles */
+.mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+    padding: 10px;
+}
+
+.mobile-menu-toggle span {
+    width: 25px;
+    height: 3px;
+    background-color: #0e3970;
+    margin: 3px 0;
+    transition: 0.3s;
+}
+
+.mobile-menu-toggle.active span:nth-child(1) {
+    transform: rotate(-45deg) translate(-5px, 6px);
+}
+
+.mobile-menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.mobile-menu-toggle.active span:nth-child(3) {
+    transform: rotate(45deg) translate(-5px, -6px);
+}
+
+/* Tablet Responsive Design */
+@media screen and (max-width: 768px) {
+    /* Navbar Mobile */
+    .navbar {
+        padding: 10px 20px !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+
+    .navbar .logo img {
+        height: 60px !important;
+    }
+
+    .mobile-menu-toggle {
+        display: flex !important;
+    }
+
+    .nav-links {
+        display: none !important;
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        margin-top: 0 !important;
+        padding: 20px 0 !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .nav-links.active {
+        display: flex !important;
+    }
+
+    .nav-links li {
+        display: block !important;
+        margin: 10px 0 !important;
+    }
+
+    .nav-links a {
+        display: block !important;
+        padding: 10px 20px !important;
+        font-size: 16px !important;
+    }
+
+    /* Banner Mobile */
+    .banner {
+        height: 80vh !important;
+        margin-top: 80px !important;
+    }
+
+    .banner-text h1 {
+        font-size: 1.8rem !important;
+        padding: 0 20px !important;
+    }
+
+    .banner-text p {
+        font-size: 1rem !important;
+        padding: 0 20px !important;
+    }
+
+    /* News Ticker Mobile */
+    .news-ticker {
+        top: 80px !important;
+        font-size: 14px !important;
+        padding: 8px 0 !important;
+    }
+
+    /* Principal Section Mobile */
+    .principal-section {
+        padding: 40px 15px !important;
+    }
+
+    .principal-container {
+        flex-direction: column !important;
+    }
+
+    .principal-image {
+        max-width: 100% !important;
+        height: 300px !important;
+    }
+
+    .principal-message {
+        padding: 20px !important;
+    }
+
+    .principal-heading {
+        font-size: 24px !important;
+    }
+
+    .message-text {
+        font-size: 16px !important;
+    }
+
+    /* Highlights Section Mobile */
+    .highlights-section {
+        flex-direction: column !important;
+        height: auto !important;
+        padding: 30px 15px !important;
+    }
+
+    .left-box {
+        height: 250px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .right-box {
+        padding: 20px !important;
+    }
+
+    .highlight-item {
+        font-size: 14px !important;
+    }
+
+    /* Heading Section Mobile */
+    .heading-section h2 {
+        font-size: 32px !important;
+        padding: 0 15px !important;
+    }
+
+    /* Hero Slider Mobile */
+    .hero-slider {
+        height: 60vh !important;
+    }
+
+    .content h1 {
+        font-size: 1.8rem !important;
+        padding: 0 20px !important;
+    }
+
+    .content p {
+        font-size: 1rem !important;
+        padding: 0 20px !important;
+    }
+
+    button.prev, button.next {
+        padding: 10px !important;
+        font-size: 18px !important;
+    }
+
+    /* Features Section Mobile */
+    .features-section {
+        padding: 40px 15px !important;
+    }
+
+    .features-section h2 {
+        font-size: 28px !important;
+    }
+
+    .feature-item {
+        flex-direction: column !important;
+        text-align: center !important;
+    }
+
+    .feature-number {
+        margin-right: 0 !important;
+        margin-bottom: 15px !important;
+    }
+
+    .feature-image {
+        max-width: 100% !important;
+        height: 200px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .feature-content {
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        text-align: center !important;
+    }
+
+    .feature-title {
+        font-size: 20px !important;
+    }
+
+    .feature-description {
+        font-size: 14px !important;
+    }
+
+    /* Enquire Section Mobile */
+    .enquire-container {
+        padding: 40px 15px !important;
+    }
+
+    .enquire-text {
+        font-size: 20px !important;
+    }
+
+    /* Footer Mobile */
+    .footer {
+        padding: 40px 15px !important;
+    }
+
+    .footer-content h2 {
+        font-size: 24px !important;
+    }
+
+    .footer-content p {
+        font-size: 16px !important;
+    }
+
+    /* General Mobile Adjustments */
+    .container {
+        flex-direction: column !important;
+        gap: 15px !important;
+        padding: 20px !important;
+    }
+
+    .box {
+        width: 100% !important;
+        max-width: 300px !important;
+        height: 120px !important;
+        font-size: 18px !important;
+    }
+
+    /* Loading Container Mobile */
+    .loading-container {
+        padding: 20px !important;
+        width: 90% !important;
+        max-width: 300px !important;
+    }
+
+    .logo {
+        width: 80% !important;
+        height: auto !important;
+    }
+
+    h1 {
+        font-size: 20px !important;
+    }
+
+    .spinner {
+        width: 40px !important;
+        height: 40px !important;
+        margin-top: 20px !important;
+    }
+}
+
+/* Mobile Responsive Design */
+@media screen and (max-width: 480px) {
+    .navbar .logo img {
+        height: 50px !important;
+    }
+
+    .banner-text h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .banner-text p {
+        font-size: 0.9rem !important;
+    }
+
+    .principal-heading {
+        font-size: 20px !important;
+    }
+
+    .message-text {
+        font-size: 14px !important;
+    }
+
+    .heading-section h2 {
+        font-size: 24px !important;
+    }
+
+    .content h1 {
+        font-size: 1.5rem !important;
+    }
+
+    .content p {
+        font-size: 0.9rem !important;
+    }
+
+    .features-section h2 {
+        font-size: 24px !important;
+    }
+
+    .feature-title {
+        font-size: 18px !important;
+    }
+
+    .enquire-text {
+        font-size: 18px !important;
+    }
+
+    .footer-content h2 {
+        font-size: 20px !important;
+    }
+
+    /* General Small Mobile Adjustments */
+    body {
+        padding-top: 90px !important;
+    }
+
+    .container {
+        padding: 15px !important;
+    }
+
+    .box {
+        height: 100px !important;
+        font-size: 16px !important;
+    }
+
+    .loading-container {
+        padding: 15px !important;
+    }
+
+    h1 {
+        font-size: 18px !important;
+    }
+
+    .spinner {
+        width: 35px !important;
+        height: 35px !important;
+        margin-top: 15px !important;
+    }
+}
+
+/* Ensure proper viewport meta tag is present */
+@media screen and (max-width: 768px) {
+    html, body {
+        overflow-x: hidden !important;
+    }
+    
+    * {
+        -webkit-box-sizing: border-box !important;
+        -moz-box-sizing: border-box !important;
+        box-sizing: border-box !important;
+    }
+}

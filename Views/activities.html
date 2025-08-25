@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e3f2fd; /* Light Blue Background */
+            padding-top: 140px; /* To prevent content from hiding behind navbar */
+        }
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: background 0.4s ease-in-out;
+        }
+        .navbar.transparent {
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: none;
+        }
+        .navbar .logo img {
+            height: 100px; /* Increased logo size */
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin-top: 20px; /* Space between logo and links */
+            padding: 0;
+        }
+        .nav-links li {
+            display: inline;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #0e3970;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #75e5e9;
+        }
+
+        /* Mobile Navigation */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .mobile-menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: #0e3970;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Activities Section */
+        .activities-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 75px;
+        }
+        h2 {
+            color: #0d47a1;
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+        .activity {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            overflow: hidden;
+            width: 100%;
+            height: 180px; /* Increased height for a bigger rectangular box */
+            transition: transform 0.3s ease-in-out;
+        }
+        .activity:hover {
+            transform: scale(1.02);
+        }
+        .activity img {
+            width: 280px; /* Larger images */
+            height: 100%;
+            object-fit: cover;
+            border-right: 8px solid #1976d2; /* Blue Border */
+        }
+        .activity-text {
+            flex: 1;
+            padding: 20px;
+        }
+        .activity h3 {
+            margin: 0;
+            font-size: 24px;
+            color: #0d47a1;
+        }
+        .activity p {
+            font-size: 16px;
+            color: #444;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* Mobile Responsive Design */
+        @media screen and (max-width: 768px) {
+            /* Navbar Mobile */
+            .navbar {
+                padding: 10px 20px;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .logo img {
+                height: 60px;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: rgba(255, 255, 255, 0.95);
+                flex-direction: column;
+                gap: 0;
+                margin-top: 0;
+                padding: 20px 0;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                display: block;
+                margin: 10px 0;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+
+            /* Content Mobile */
+            body {
+                padding-top: 80px;
+            }
+
+            .activities-container {
+                margin-top: 20px;
+                padding: 0 20px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .activity {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .activity img {
+                width: 100%;
+                height: 200px;
+                border-right: none;
+                border-bottom: 8px solid #1976d2;
+            }
+
+            .activity-text {
+                padding: 15px;
+            }
+
+            .activity h3 {
+                font-size: 20px;
+            }
+
+            .activity p {
+                font-size: 14px;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            h2 {
+                font-size: 20px;
+            }
+
+            .activity h3 {
+                font-size: 18px;
+            }
+
+            .activity p {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">
+            <img src="images/Rgm.png" alt="School Logo">
+        </div>
+        <div class="mobile-menu-toggle" id="mobile-menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/admissions">Admissions</a></li>
+            <li><a href="/academics">Academics</a></li>
+            <li><a href="/hostel">Hostel</a></li>
+            <li><a href="/activities">Activities</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/planner">Planner</a></li>
+            <li><a href="/birthday">Birthday</a></li>
+            <li><a href="/Signin">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Activities Section -->
+    <div class="activities-container">
+        <h2>Upcoming Activities</h2>
+        <div id="activitiesList"></div>
+    </div>
+
+    <script>
+        // Fetch activities from the server
+        fetch('/get-activities')
+            .then(response => response.json())
+            .then(data => {
+                const activitiesList = document.getElementById('activitiesList');
+                activitiesList.innerHTML = data.map(activity => `
+                    <div class="activity">
+                        <img src="${activity.image}" alt="${activity.title}">
+                        <div class="activity-text">
+                            <h3>${activity.title}</h3>
+                            <p>${activity.description}</p>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(error => console.error('Error:', error));
+
+        // Mobile Menu JavaScript
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        mobileMenuToggle.addEventListener('click', function() {
+            mobileMenuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        const navLinksItems = navLinks.querySelectorAll('a');
+        navLinksItems.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!mobileMenuToggle.contains(event.target) && !navLinks.contains(event.target)) {
+                mobileMenuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+    </script>
+
+</body>
+</html>

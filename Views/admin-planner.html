@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin PDF Planner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .dashboard-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-container h2 {
+            margin-bottom: 20px;
+            color: #0e3970;
+        }
+        .dashboard-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .dashboard-container button {
+            padding: 10px 20px;
+            background-color: #0e3970;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .dashboard-container button:hover {
+            background-color: #75e5e9;
+        }
+        .planner-list {
+            margin-top: 20px;
+        }
+        .planner-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .pdf-icon {
+            font-size: 40px;
+            color: #e74c3c;
+            margin-right: 15px;
+        }
+        .delete-btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+        .status-message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h2>Admin PDF Planner</h2>
+
+        <!-- Status message container -->
+        <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+        <!-- Add PDF Form -->
+        <form id="plannerForm">
+            <label for="plannerTitle">Page Title</label>
+            <input type="text" id="plannerTitle" placeholder="Enter page title" required>
+            
+            <label for="pdfFile">Upload PDF</label>
+            <input type="file" id="pdfFile" accept=".pdf" required>
+            
+            <button type="submit">Add PDF Page</button>
+        </form>
+
+        <!-- PDF List -->
+        <div class="planner-list">
+            <h3>PDF Pages</h3>
+            <div id="plannerItemsList">
+                <div class="loading">Loading PDF pages...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get token from localStorage, sessionStorage, or URL
+        const token = localStorage.getItem('token') || 
+                     sessionStorage.getItem('token') || 
+                     new URLSearchParams(window.location.search).get('token');
+        
+        if (!token) {
+            window.location.href = '/Login';
+        }
+
+        // Show status message
+        function showStatus(message, isSuccess) {
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = message;
+            statusElement.className = `status-message ${isSuccess ? 'success' : 'error'}`;
+            statusElement.style.display = 'block';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Add PDF Item
+        document.getElementById('plannerForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const title = document.getElementById('plannerTitle').value;
+            const pdfFile = document.getElementById('pdfFile').files[0];
+            
+            // Validate inputs
+            if (!title || !pdfFile) {
+                showStatus('Please fill all fields', false);
+                return;
+            }
+            
+            // Validate PDF file type
+            if (!pdfFile.type.includes('pdf')) {
+                showStatus('Only PDF files are allowed', false);
+                return;
+            }
+
+            try {
+                // Create FormData for file upload
+                const formData = new FormData();
+                formData.append('title', title);
+                formData.append('pdf', pdfFile);
+                
+                // Show loading state
+                const submitBtn = document.querySelector('#plannerForm button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Uploading...';
+                
+                // Send to server
+                const response = await fetch('/add-planner-item', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('PDF page added successfully!', true);
+                    document.getElementById('plannerForm').reset();
+                    loadPlannerItems();
+                } else {
+                    showStatus(data.message || 'Failed to add PDF page', false);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus('An error occurred while adding PDF page', false);
+            } finally {
+                // Reset button state
+                const submitBtn = document.querySelector('#plannerForm button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Add PDF Page';
+                }
+            }
+        });
+
+        // Load PDF Items
+        const loadPlannerItems = async () => {
+            const plannerItemsList = document.getElementById('plannerItemsList');
+            plannerItemsList.innerHTML = '<div class="loading">Loading PDF pages...</div>';
+            
+            try {
+                const response = await fetch('/get-planner', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load planner items');
+                }
+                
+                const data = await response.json();
+                
+                if (data.length === 0) {
+                    plannerItemsList.innerHTML = '<div>No PDF pages available</div>';
+                    return;
+                }
+                
+                plannerItemsList.innerHTML = data.map(item => `
+                    <div class="planner-item" data-id="${item.id}">
+                        <div style="display: flex; align-items: center;">
+                            <div class="pdf-icon">📄</div>
+                            <div>
+                                <h4>${item.title}</h4>
+                                <a href="${item.pdf_url}" target="_blank">View PDF</a>
+                            </div>
+                        </div>
+                        <button class="delete-btn" onclick="deletePlannerItem(${item.id})">Delete</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error:', error);
+                plannerItemsList.innerHTML = '<div class="error">Failed to load PDF pages</div>';
+                showStatus('Failed to load planner items', false);
+            }
+        };
+
+        // Delete PDF Item (must be global for onclick to work)
+        window.deletePlannerItem = async (id) => {
+            if (!confirm('Are you sure you want to delete this PDF page?')) return;
+            
+            try {
+                const response = await fetch('/delete-planner-item', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ id })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('PDF page deleted successfully!', true);
+                    loadPlannerItems();
+                } else {
+                    showStatus(data.message || 'Failed to delete PDF page', false);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus('An error occurred while deleting PDF page', false);
+            }
+        };
+
+        // Load PDF items on page load
+        loadPlannerItems();
+    </script>
+</body>
+</html>

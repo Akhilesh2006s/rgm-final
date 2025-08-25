@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <title>RGM International School</title>
+    <style>
+        /* Basic Reset */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ff7f50;
+            color: #000;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: background 0.4s ease-in-out;
+        }
+
+        .navbar.transparent {
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: none;
+        }
+
+        .navbar .logo img {
+            height: 80px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .nav-links li {
+            display: inline;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0e3970;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #75e5e9;
+        }
+
+        /* Mobile Navigation */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .mobile-menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: #0e3970;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .mobile-menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-toggle.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Sub Navbar */
+        .sub-navbar {
+            display: flex;
+            justify-content: center;
+            gap: 70px;
+            padding: 15px 0;
+            background-color: #f8f8f8;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-top: 100px;
+            position: fixed;
+            top: 40px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+        }
+
+        .sub-navbar a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 10px 20px;
+            transition: color 0.3s ease-in-out;
+        }
+
+        .sub-navbar a:hover {
+            color: #75e5e9;
+        }
+
+        /* Main Content */
+        .content {
+            max-width: 900px;
+            margin: 200px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Text Box Styling */
+        .text-box {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        /* Alternating Layout for Paragraphs and Images */
+        .content .section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .content .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .content .section:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .content .section:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .content .section .text {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .content .section img {
+            flex: 1;
+            max-width: 50%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Enquiry Section */
+        .enquire-container {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #0e3970, #75e5e9);
+            color: #fff;
+        }
+
+        .enquire-text {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .enquire-button {
+            display: inline-block;
+            background: #fff;
+            color: #0e3970;
+            font-size: 16px;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .enquire-button:hover {
+            background: #75e5e9;
+            color: #fff;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0a0a23;
+            color: #fff;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-content h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-content p {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .footer-content i {
+            margin-right: 10px;
+        }
+
+        .footer-bottom {
+            background: #07071a;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 20px;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .navbar .logo img {
+                height: 60px;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: rgba(255, 255, 255, 0.95);
+                flex-direction: column;
+                gap: 0;
+                margin-top: 0;
+                padding: 20px 0;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                display: block;
+                margin: 10px 0;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+
+            .sub-navbar {
+                margin-top: 80px;
+                gap: 20px;
+                padding: 10px 0;
+                flex-wrap: wrap;
+            }
+
+            .sub-navbar a {
+                font-size: 14px;
+                padding: 8px 15px;
+            }
+
+            .content {
+                margin-top: 120px;
+                padding: 20px;
+            }
+
+            .content .section {
+                flex-direction: column !important;
+            }
+
+            .content .section .text {
+                padding: 10px;
+            }
+
+            .content .section img {
+                max-width: 100%;
+                margin-top: 20px;
+            }
+
+            .text-box {
+                padding: 15px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
+            p {
+                font-size: 14px;
+            }
+
+            .enquire-button {
+                font-size: 16px;
+                padding: 10px 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content h2 {
+                font-size: 20px;
+            }
+
+            .text-box h3 {
+                font-size: 18px;
+            }
+
+            .text-box p {
+                font-size: 14px;
+            }
+
+            .footer-content h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <img src="images/Rgm.png" alt="School Logo">
+        </div>
+        <!-- Mobile Menu Toggle -->
+        <div class="mobile-menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/admissions">Admissions</a></li>
+            <li><a href="/academics">Academics</a></li>
+            <li><a href="/hostel">Hostel</a></li>
+            <li><a href="/activities">Activities</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/planner">Planner</a></li>
+            <li><a href="/birthday">Birthday</a></li>
+            <li><a href="/Signin">sign in</a></li>
+        </ul>
+    </nav>
+
+    <!-- Sub Navbar -->
+    <nav class="sub-navbar">
+        <a href="/academics">Primary</a>
+        <a href="/secondary">Secondary</a>
+        <a href="/senior-secondary">Senior Secondary</a>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="content">
+        <h2>Secondary School Education at RGIMS (6th to 10th Grade)</h2>
+
+        <!-- Section 1 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <p>At RGIMS, our Secondary School Education is thoughtfully designed to offer a comprehensive and challenging academic foundation that prepares students for higher education and equips them for lifelong success. We recognise that the secondary school years are crucial for shaping the future of our students, and we are committed to providing an environment that fosters intellectual growth, personal development, and the cultivation of essential life skills.</p>
+                </div>
+            </div>
+            <img src="images/second1.JPG" alt="Secondary Education Image">
+        </div>
+
+        <!-- Section 2 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <h3>Academic Excellence and Rigorous Curriculum</h3>
+                    <p>Our secondary school program is structured to offer a robust curriculum that meets the highest standards of education. With subjects like Mathematics, Science, Social Studies, English, and various electives, students are empowered to develop a deep understanding of key academic areas. We ensure that every student has the skills necessary to excel in their chosen field of study.</p>
+                </div>
+            </div>
+            <img src="images/second2.JPG" alt="Students studying">
+        </div>
+
+        <!-- Section 3 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <h3>Fostering Critical Thinking and Problem-Solving</h3>
+                    <p>We emphasise the importance of critical thinking and problem-solving in our secondary education curriculum. Our teaching methods encourage students to question, analyse, and form independent conclusions, ensuring that they not only absorb information but actively engage with it. Through project-based learning and real-world scenarios, students are challenged to think creatively and critically about the world around them.</p>
+                </div>
+            </div>
+            <img src="images/second3.JPG" alt="Students solving problems">
+        </div>
+
+        <!-- Section 4 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <h3>Holistic Development Beyond Academics</h3>
+                    <p>At RGIMS, we believe in the holistic development of our students. Our secondary school program includes various extracurricular activities, including sports, arts, debates, and leadership opportunities. These activities complement the academic curriculum and help students develop social, emotional, and physical well-being, preparing them to be well-rounded individuals and confident leaders.</p>
+                </div>
+            </div>
+            <img src="images/second4.JPG" alt="Students participating in extracurricular activities">
+        </div>
+
+        <!-- Section 5 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <h3>Personalised Guidance and Career Counselling</h3>
+                    <p>We provide personalised guidance and career counselling to ensure that each student is on the right path for their future. From academic mentorship to career exploration, we support our students in making informed decisions about their educational and professional goals. With access to career workshops, internships, and university admission advice, our students are well-prepared for the next steps in their educational journey.</p>
+                </div>
+            </div>
+            <img src="images/secondry1.JPG" alt="Career counselling session">
+        </div>
+
+        <!-- Section 6 -->
+        <div class="section">
+            <div class="text">
+                <div class="text-box">
+                    <h3>Preparing for Global Opportunities</h3>
+                    <p>As part of our commitment to global education, RGIMS ensures that students are prepared for an increasingly interconnected world. Our curriculum and learning experiences are designed to enhance global awareness and cross-cultural understanding, helping students develop the skills and mindset needed to succeed in an international environment. Whether through exchange programs, global competitions, or language proficiency courses, we give students the tools to succeed globally.</p>
+                </div>
+            </div>
+            <img src="images/Banne.JPG" alt="Students in a global exchange program">
+        </div>
+    </div>
+
+    <!-- Enquiry Section -->
+    <section class="enquire-container">
+        <p class="enquire-text">Speak to our Admission Counsellors to know more</p>
+        <a href="admissions.html" class="enquire-button">Enquire Now</a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h2>CONTACT US</h2>
+            <p><i class="fas fa-map-marker-alt"></i> Santhiram Medical College & General Hospital, NH-18, X' Roads, Nerawada, Nandyala, Andhra Pradesh 518501</p>
+            <p><i class="fas fa-envelope"></i> rgmintsch@gmail.com</p>
+            <p><i class="fas fa-phone"></i> +917093803881</p>
+            <p><i class="fas fa-phone"></i> +917093803882</p>
+            <p><i class="fas fa-phone"></i> +917093803884</p>
+        </div>
+        <div class="footer-bottom">
+            <p>Copyright &copy; 2025 RGM International School. All Rights Reserved.</p>
+            <p>Designed and Developed by <a href="https://www.linkedin.com/in/aparajita-g-1678bb290">Aparajita Ghanta</a> and <a href="https://in.linkedin.com/in/akhilesh-samayamanthula-05bb1821a">Akhilesh Samayamanthula</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+
+        mobileMenuToggle.addEventListener('click', () => {
+            mobileMenuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!mobileMenuToggle.contains(e.target) && !navLinks.contains(e.target)) {
+                mobileMenuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+
+        // Close mobile menu on window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                mobileMenuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+
+        // Scroll Animation Logic
+        const sections = document.querySelectorAll('.section');
+        const checkVisibility = () => {
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const sectionBottom = section.getBoundingClientRect().bottom;
+                const windowHeight = window.innerHeight;
+                if (sectionTop < windowHeight * 0.75 && sectionBottom > 0) {
+                    section.classList.add('visible');
+                }
+            });
+        };
+        window.addEventListener('scroll', checkVisibility);
+        window.addEventListener('load', checkVisibility);
+    </script>
+</body>
+</html>

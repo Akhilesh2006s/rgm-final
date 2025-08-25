@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            padding-top: 140px; /* Prevents content from hiding behind navbar */
+            margin: 0;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: background 0.4s ease-in-out;
+        }
+
+        .navbar .logo img {
+            height: 100px; /* Logo size */
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin-top: 20px;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #0e3970;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #75e5e9;
+        }
+
+        /* Birthday Section */
+        .birthday-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            margin-top: 75px;
+            padding: 20px;
+            text-align: center; /* Center align content */
+        }
+
+        h2 {
+            color: #0d47a1;
+            font-size: 42px;
+            margin-bottom: 25px;
+            font-family: 'Georgia', serif; /* Elegant font */
+        }
+
+        .birthday-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            overflow: hidden;
+            width: 100%;
+            padding: 20px;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .birthday-item:hover {
+            transform: scale(1.02);
+        }
+
+        .birthday-item img {
+            width: 300px; /* Larger image */
+            height: 300px;
+            object-fit: cover;
+            border-radius: 50%; /* Circular image */
+            border: 8px solid #1976d2; /* Blue Border */
+            margin-bottom: 20px;
+        }
+
+        .birthday-text {
+            text-align: center;
+        }
+
+        .birthday-item h3 {
+            margin: 0;
+            font-size: 36px; /* Larger font for name */
+            color: #0d47a1;
+            font-family: 'Georgia', serif; /* Elegant font */
+        }
+
+        .birthday-item p {
+            font-size: 24px; /* Larger font for date */
+            color: #444;
+            margin-top: 10px;
+            font-family: 'Georgia', serif; /* Elegant font */
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffcc00; /* Yellow confetti */
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">
+            <img src="images/Rgm.png" alt="School Logo">
+        </div>
+        <ul class="nav-links">
+            <li><a href="/home">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="/admissions">Admissions</a></li>
+            <li><a href="/academics">Academics</a></li>
+            <li><a href="/hostel">Hostel</a></li>
+            <li><a href="/activities">Activities</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/planner">Planner</a></li>
+            <li><a href="/birthday">Birthday</a></li>
+            <li><a href="/Signin">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Birthday Section -->
+    <div class="birthday-container">
+        <h2>Birthdays</h2>
+        <div id="birthdayList"></div>
+    </div>
+
+    <!-- Confetti Animation -->
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+        // Fetch birthdays from the server
+        fetch('/get-birthdays')
+            .then(response => response.json())
+            .then(data => {
+                const birthdayList = document.getElementById('birthdayList');
+                birthdayList.innerHTML = data.map(birthday => `
+                    <div class="birthday-item">
+                        <img src="${birthday.image}" alt="${birthday.name}">
+                        <div class="birthday-text">
+                            <h3>${birthday.name}</h3>
+                            <p>${birthday.date}</p>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(error => console.error('Error:', error));
+
+        // Confetti Animation
+        const confettiContainer = document.getElementById('confetti');
+        const colors = ['#ffcc00', '#ff6699', '#66ccff', '#99ff66']; // Confetti colors
+
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti-piece');
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confettiContainer.appendChild(confetti);
+        }
+    </script>
+</body>
+</html>

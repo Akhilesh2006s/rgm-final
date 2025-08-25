@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Gallery</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .dashboard-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-container h2 {
+            margin-bottom: 20px;
+            color: #0e3970;
+        }
+        .dashboard-container input,
+        .dashboard-container textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .dashboard-container button {
+            padding: 10px 20px;
+            background-color: #0e3970;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .dashboard-container button:hover {
+            background-color: #75e5e9;
+        }
+        .gallery-list {
+            margin-top: 20px;
+        }
+        .gallery-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .gallery-item img {
+            max-width: 100px;
+            border-radius: 4px;
+        }
+        .delete-btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h2>Admin Gallery</h2>
+
+        <!-- Add Gallery Item Form -->
+        <form id="galleryForm">
+            <input type="text" id="galleryTitle" placeholder="Event Title" required>
+            <input type="file" id="galleryImages" accept="image/*" multiple required>
+            <button type="submit">Add Gallery Item</button>
+        </form>
+
+        <!-- Gallery List -->
+        <div class="gallery-list">
+            <h3>Gallery Items</h3>
+            <div id="galleryItemsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const token = new URLSearchParams(window.location.search).get('token'); // Get token from URL
+
+        // Function to handle image upload
+        const uploadImages = async (files) => {
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('images', files[i]);
+            }
+
+            const response = await fetch('/upload-images', {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await response.json();
+            return data.imageUrls; // Use the returned image URLs
+        };
+
+        // Add Gallery Item
+        document.getElementById('galleryForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const title = document.getElementById('galleryTitle').value;
+            const imageFiles = document.getElementById('galleryImages').files;
+
+            const imageUrls = await uploadImages(imageFiles);
+
+            // Send gallery item data to the server
+            fetch('/add-gallery-item', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({ title, images: imageUrls }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Gallery item added successfully!');
+                    loadGalleryItems();
+                } else {
+                    alert('Failed to add gallery item');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // Load Gallery Items
+        const loadGalleryItems = () => {
+            fetch('/get-gallery')
+                .then(response => response.json())
+                .then(data => {
+                    const galleryItemsList = document.getElementById('galleryItemsList');
+                    galleryItemsList.innerHTML = data.map(item => `
+                        <div class="gallery-item">
+                            <img src="${item.images[0]}" alt="${item.title}">
+                            <div>
+                                <h4>${item.title}</h4>
+                                <p>${item.images.length} images</p>
+                            </div>
+                            <button class="delete-btn" onclick="deleteGalleryItem('${item.title}')">Delete</button>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => console.error('Error:', error));
+        };
+
+        // Delete Gallery Item
+        const deleteGalleryItem = (title) => {
+            fetch('/delete-gallery-item', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({ title }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Gallery item deleted successfully!');
+                    loadGalleryItems(); // Reload the gallery items list
+                } else {
+                    alert('Failed to delete gallery item');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        };
+
+        // Load gallery items on page load
+        loadGalleryItems();
+    </script>
+</body>
+</html>
